@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Storyboard — Kori 60s Explainer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F5F1EA;
+    --paper-2: #EBE5DA;
+    --ink: #1A1714;
+    --ink-2: #4A433C;
+    --ink-3: #8A8178;
+    --rule: #D9D2C4;
+    --accent: oklch(0.72 0.14 55);   /* warm amber */
+    --accent-ink: oklch(0.38 0.09 55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Geist', system-ui, sans-serif;
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 72px 56px 120px;
+  }
+
+  /* Header */
+  .masthead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 48px;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 28px;
+    margin-bottom: 48px;
+  }
+  .eyebrow {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: 68px;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent-ink);
+  }
+  .meta {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--ink-2);
+    text-align: right;
+  }
+  .meta .k { color: var(--ink-3); }
+
+  /* Brief */
+  .brief {
+    display: grid;
+    grid-template-columns: 160px 1fr 1fr 1fr;
+    gap: 32px;
+    padding: 22px 0 40px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 56px;
+  }
+  .brief h4 {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+    font-weight: 500;
+  }
+  .brief p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  /* Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 48px;
+  }
+
+  /* Card */
+  .card { display: flex; flex-direction: column; }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .scene-n {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 42px;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .scene-n sup {
+    font-family: 'Geist Mono', monospace;
+    font-style: normal;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    margin-right: 6px;
+    vertical-align: 8px;
+  }
+  .timecode {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+  .scene-title {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+
+  /* Visual frame (16:9) */
+  .frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  .frame .tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    background: var(--paper);
+    padding: 4px 8px;
+    border: 1px solid var(--rule);
+    z-index: 5;
+  }
+  .frame .ost {
+    position: absolute;
+    font-family: 'Geist', sans-serif;
+    color: var(--ink);
+    z-index: 4;
+  }
+  .frame .ost.caption {
+    bottom: 14px;
+    left: 14px;
+    font-size: 11px;
+    font-family: 'Geist Mono', monospace;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+    background: var(--paper);
+    padding: 5px 9px;
+    border: 1px solid var(--rule);
+  }
+
+  /* Visual primitives — NOT illustration, just composition */
+  .stage {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stripe-bg {
+    background:
+      repeating-linear-gradient(135deg,
+        var(--paper-2) 0 10px,
+        transparent 10px 20px);
+  }
+  .dot-bg {
+    background-image: radial-gradient(var(--rule) 1px, transparent 1.2px);
+    background-size: 14px 14px;
+  }
+
+  .phone {
+    width: 28%;
+    aspect-ratio: 9 / 19;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 14px;
+    position: relative;
+    padding: 10px 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .phone::before {
+    content: ''; position: absolute; top: 6px; left: 50%;
+    transform: translateX(-50%);
+    width: 30%; height: 4px; border-radius: 3px; background: var(--ink);
+  }
+  .phone .p-row { height: 10px; background: var(--paper-2); border-radius: 3px; }
+  .phone .p-row.a { background: var(--accent); width: 60%; }
+  .phone .p-row.s { width: 80%; }
+  .phone .p-row.t { width: 45%; }
+
+  .desktop {
+    width: 68%;
+    aspect-ratio: 16 / 10;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    display: flex; flex-direction: column;
+  }
+  .desktop .bar {
+    height: 14px; background: var(--paper-2); border-bottom: 1px solid var(--rule);
+    display: flex; align-items: center; gap: 4px; padding: 0 6px;
+  }
+  .desktop .bar i {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--rule); display: block;
+  }
+  .desktop .body { flex: 1; display: grid; grid-template-columns: 28% 1fr; }
+  .desktop .side { border-right: 1px solid var(--rule); padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .desktop .side span { height: 6px; background: var(--paper-2); border-radius: 2px; }
+  .desktop .side span.on { background: var(--accent); width: 70%; }
+  .desktop .main { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .desktop .block { height: 14px; background: var(--paper-2); border-radius: 3px; }
+  .desktop .block.h { height: 22px; width: 55%; background: var(--ink); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border: 1px solid var(--ink); border-radius: 999px;
+    font-family: 'Geist Mono', monospace; font-size: 10px; letter-spacing: 0.1em;
+    background: var(--paper);
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  .big-word {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(40px, 7vw, 78px);
+    line-height: 0.95;
+    text-align: center;
+    letter-spacing: -0.01em;
+  }
+  .big-word .amp { color: var(--accent-ink); }
+
+  .timeline {
+    position: absolute; inset: auto 10% 18%; height: 32px;
+    background: var(--paper); border: 1px solid var(--ink); border-radius: 4px;
+    display: flex; overflow: hidden;
+  }
+  .timeline .slot { flex: 1; border-right: 1px dashed var(--rule); }
+  .timeline .slot:last-child { border-right: 0; }
+  .timeline .slot.busy { background: var(--paper-2); }
+  .timeline .slot.focus { background: var(--accent); }
+  .timeline .slot.focus.alt { background: oklch(0.85 0.09 55); }
+  .timeline-axis {
+    position: absolute; left: 10%; right: 10%; bottom: 12%;
+    display: flex; justify-content: space-between;
+    font-family: 'Geist Mono', monospace; font-size: 9px;
+    color: var(--ink-3); letter-spacing: 0.1em;
+  }
+
+  .cursor {
+    position: absolute;
+    width: 14px; height: 14px;
+    border-left: 2px solid var(--ink);
+    border-top: 2px solid var(--ink);
+    transform: rotate(-45deg);
+  }
+
+  .split {
+    position: absolute; inset: 0;
+    display: grid; grid-template-columns: 1fr 1fr;
+  }
+  .split > div {
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .split > div:first-child { border-right: 1px solid var(--rule); }
+  .split .label {
+    position: absolute; top: 10px;
+    font-family: 'Geist Mono', monospace; font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3);
+  }
+
+  .chaos {
+    position: absolute; inset: 14%;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .chaos b {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 2px;
+  }
+  .chaos b.on { background: var(--paper-2); }
+  .chaos b.hot { background: var(--accent); border-color: var(--accent); }
+
+  .center-stack {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+
+  .logo-mark {
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    background: var(--ink);
+    position: relative;
+  }
+  .logo-mark::after {
+    content: ''; position: absolute;
+    inset: 14px 14px auto auto;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .wordmark {
+    font-family: 'Instrument Serif', serif;
+    font-size: 44px; letter-spacing: -0.02em;
+  }
+  .wordmark .dot { color: var(--accent-ink); }
+
+  .ticker {
+    position: absolute; bottom: 8%; left: 0; right: 0;
+    display: flex; justify-content: center; gap: 18px;
+    font-family: 'Geist Mono', monospace; font-size: 10px;
+    color: var(--ink-3); letter-spacing: 0.14em;
+  }
+
+  /* Script block under frame */
+  .script {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 14px 18px;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+  }
+  .script .lbl {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding-top: 3px;
+  }
+  .script .vo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 19px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .script .vo::before { content: '“'; color: var(--ink-3); margin-right: 2px; }
+  .script .vo::after { content: '”'; color: var(--ink-3); margin-left: 2px; }
+  .script .ost-list {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .script .ost-list code {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    background: var(--paper-2);
+    padding: 2px 6px;
+    border-radius: 2px;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .script .direction {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    font-style: italic;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 96px;
+    padding-top: 28px;
+    border-top: 1px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">Storyboard · V1 · Explainer Video</div>
+      <h1>Sixty seconds<br/>of <em>focused work.</em></h1>
+    </div>
+    <div class="meta">
+      <div><span class="k">PROJECT</span>&nbsp;&nbsp;Kori — Product Explainer</div>
+      <div><span class="k">DURATION</span>&nbsp;&nbsp;00:60</div>
+      <div><span class="k">SCENES</span>&nbsp;&nbsp;08</div>
+      <div><span class="k">ASPECT</span>&nbsp;&nbsp;16:9 · 1920×1080</div>
+      <div><span class="k">DATE</span>&nbsp;&nbsp;APR 2026</div>
+    </div>
+  </header>
+
+  <section class="brief">
+    <div>
+      <h4>Brief</h4>
+      <p style="font-family:'Instrument Serif',serif;font-style:italic;font-size:20px;line-height:1.25;color:var(--ink);">A calm, confident explainer for knowledge workers drowning in calendar chaos.</p>
+    </div>
+    <div>
+      <h4>Audience</h4>
+      <p>PMs, designers, engineers, and founders who plan their week in calendars and task apps.</p>
+    </div>
+    <div>
+      <h4>Tone</h4>
+      <p>Assured. Quiet. Warm. Never shouty. One clear idea per beat; breathing room between cuts.</p>
+    </div>
+    <div>
+      <h4>Visual System</h4>
+      <p>Warm paper, ink black, single amber accent. Geist + Instrument Serif. Geometric UI mocks — no illustration.</p>
+    </div>
+  </section>
+
+  <main class="grid">
+
+    <!-- SCENE 1 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="scene-n"><sup>SC</sup>01</div>
+        <div class="timecode">00:00 — 00:06</div>
+      </div>
+      <div class="scene-title">The honest open</div>
+      <div class="frame dot-bg">
+        <span class="tag">WS · Static</span>
+        <div class="stage"><div class="big-word">Your week is<br/><span class="amp">already full.</span></div></div>
+        <span class="ost caption">Type sets on paper. Slow fade up.</span>
+      </div>
+      <div class="script">
+        <div class="lbl">VO</div>
+        <div class="vo">Monday morning. Your calendar is already a wall of boxes — and none of them are for the work you actually have to do.</div>
+        <div class="lbl">On-screen</div>
+        <div class="ost-list"><code>YOUR WEEK IS ALREADY FULL.</code></div>
+        <div class="lbl">Direction</div>
+        <div class="direction">No music yet. Ambient room tone. Text sets letter-by-letter over 2s, then holds.</div>
+      </div>
+    </article>
+
+    <!-- SCENE 2 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="scene-n"><sup>SC</sup>02</div>
+        <div class="timecode">00:06 — 00:14</div>
+      </div>
+      <div class="scene-title">Naming the pain</div>
+      <div class="frame">
+        <span class="tag">MS · Calendar grid</span>
+        <div class="chaos">
+          <b class="on"></b><b></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b>
+          <b class="on"></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b class="on"></b>
+          <b></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="hot"></b><b></b>
+          <b class="on"></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b>
+        </div>
+        <span class="ost caption">14 meetings · 2 deep-work blocks</span>
+      </div>
+      <div class="script">
+        <div class="lbl">VO</div>
+        <div class="vo">Meetings multiply. Focus time disappears. By Thursday, the important work is still waiting.</div>
+        <div class="lbl">On-screen</div>
+        <div class="ost-list"><code>14 MEETINGS</code> · <code>2 FOCUS BLOCKS</code> · <code>THU 3:47 PM</code></div>
+        <div class="lbl">Direction</div>
+        <div class="direction">Tiles pop in on VO beats. One amber tile (the deadline) pulses gently twice.</div>
+      </div>
+    </article>
+
+    <!-- SCENE 3 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="scene-n"><sup>SC</sup>03</div>
+        <div class="timecode">00:14 — 00:22</div>
+      </div>
+      <div class="scene-title">Product reveal</div>
+      <div class="frame stripe-bg">
+        <span class="tag">Hero · Product</span>
+        <div class="stage" style="gap:24px;">
+          <div class="desktop">
+            <div class="bar"><i></i><i></i><i></i></div>
+            <div class="body">
+              <div class="side">
+                <span class="on"></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="main">
+                <div class="block h"></div>
+                <div class="block"></div>
+                <div class="block" style="width:80%"></div>
+                <div class="block" style="width:60%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="ost caption">Meet Kori — pill lower-left</span>
+        <div style="position:absolute;left:24px;bottom:48px;"><span class="pill"><span class="dot"></span>MEET KORI</span></div>
+      </div>
+      <div class="script">
+        <div class="lbl">VO</div>
+        <div class="vo">Meet Kori. It's the quiet layer on top of your calendar that protects the hours you need to think.</div>
+        <div class="lbl">On-screen</div>
+        <div class="ost-list"><code>KORI</code> — wordmark fades in bottom-left. Soft amber dot.</div>
+        <div class="lbl">Direction</div>
+        <div class="direction">Music enters — warm pad, low BPM. Camera settles; slight parallax on the UI frame.</div>
+      </div>
+    </article>
+
+    <!-- SCENE 4 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="scene-n"><sup>SC</sup>04</div>
+        <div class="timecode">00:22 — 00:30</div>
+      </div>
+      <div class="scene-title">Feature 01 — Auto-reclaim</div>
+      <div class="frame">
+        <span class="tag">UI · Timeline zoom</span>
+        <div class="timeline">
+          <div class="slot busy"></div>
+          <div class="slot busy"></div>
+          <div class="slot focus"></div>
+          <div class="slot focus"></div>
+          <div class="slot busy"></div>
+          <div class="slot focus alt"></div>
+          <div class="slot busy"></div>
+          <div class="slot busy"></div>
+        </div>
+        <div class="timeline-axis">
+          <span>09:00</span><span>11:00</span><span>13:00</span><span>15:00</span><span>17:00</span>
+        </div>
+        <div style="position:absolute;top:22%;left:50%;transform:translateX(-50%);">
+          <span class="pill"><span class="dot"></span>2H RECLAIMED · WED</span>
+        </div>
+        <span class="ost caption">Amber blocks slide in from right.</span>
+      </div>
+      <div class="script">
+        <div class="lbl">VO</div>
+        <div class="vo">Tell Kori what matters this week. It finds the gaps, defends them, and reshapes the rest.</div>
+        <div class="lbl">On-screen</div>
+        <div class="ost-list"><code>AUTO-RECLAIM</code> · <code>+2H WEDNESDAY</code></div>
+        <div class="lbl">Direction</div>
+        <div class="direction">Animate amber slots sliding in; grey meeting slots nudge aside to make room.</div>
+      </div>
+    </article>
+
+    <!-- SCENE 5 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="scene-n"><sup>SC</sup>05</div>
+        <div class="timecode">00:30 — 00:38</div>
+      </div>
+      <div class="scene-title">Feature 02 — Polite decline</div>
+      <div class="frame">
+        <span class="tag">CU · Mobile</span>
+        <div class="stage" style="gap:28px;">
+          <div class="phone">
+            <div class="p-row s"></div>
+            <div class="p-row t"></div>
+            <div class="p-row s"></div>
+            <div class="p-row a"></div>
+            <div class="p-row t"></div>
+            <div class="p-row"></div>
+            <div class="p-row s"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start;">
+            <span class="pill">DECLINE · SUGGEST TUE 2PM</span>
+            <span class="pill" style="border-color:var(--rule);color:var(--ink-2);">KEEP FOCUS · 10–12</span>
+          </div>
+        </div>
+        <span class="ost caption">Phone tilt 4°. Pills stack on right.</span>
+      </div>
+      <div class="script">
+        <div class="lbl">VO</div>
+        <div class="vo">When a meeting threatens your focus block, Kori writes the polite decline — and proposes a better time.</div>
+        <div class="lbl">On-screen</div>
+        <div class="ost-list"><code>“Can we move this to Tuesday at 2?”</code></div>
+        <div class="lbl">Direction</div>
+        <div class="direction">Quick cut to mobile. Message bubble types out in 1.2s; end on soft check-mark tick (no emoji).</div>
+      </div>
+    </article>
+
+    <!-- SCENE 6 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="scene-n"><sup>SC</sup>06</div>
+        <div class="timecode">00:38 — 00:46</div>
+      </div>
+      <div class="scene-title">Feature 03 — The before / after</div>
+      <div class="frame">
+        <span class="tag">Split · Before / After</span>
+        <div class="split">
+          <div>
+            <span class="label">Before</span>
+            <div class="chaos" style="inset:22% 12%;">
+              <b class="on"></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b class="on"></b>
+              <b class="on"></b><b></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b>
+              <b></b><b class="on"></b><b class="on"></b><b class="on"></b><b></b><b class="on"></b>
+              <b class="on"></b><b class="on"></b><b></b><b class="on"></b><b class="on"></b><b class="on"></b>
+            </div>
+          </div>
+          <div>
+            <span class="label">After</span>
+            <div class="chaos" style="inset:22% 12%;">
+              <b></b><b class="on"></b><b></b><b class="hot"></b><b class="hot"></b><b></b>
+              <b class="on"></b><b></b><b></b><b class="hot"></b><b class="hot"></b><b></b>
+              <b></b><b class="on"></b><b></b><b></b><b></b><b class="on"></b>
+              <b class="on"></b><b></b><b class="hot"></b><b class="hot"></b><b></b><b class="on"></b>
+            </div>
+          </div>
+        </div>
+        <span class="ost caption">Center rule 1px. Wipe L→R, 0.8s.</span>
+      </div>
+      <div class="script">
+        <div class="lbl">VO</div>
+        <div class="vo">Same calendar. Same commitments. A week that actually has room to think in it.</div>
+        <div class="lbl">On-screen</div>
+        <div class="ost-list"><code>BEFORE</code> / <code>AFTER</code> · <code>+8.5 HRS FOCUS</code></div>
+        <div class="lbl">Direction</div>
+        <div class="direction">Hold 2.5s post-wipe. Subtle amber glow on the "After" side fades up over 1s.</div>
+      </div>
+    </article>
+
+    <!-- SCENE 7 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="scene-n"><sup>SC</sup>07</div>
+        <div class="timecode">00:46 — 00:54</div>
+      </div>
+      <div class="scene-title">Social proof, lightly</div>
+      <div class="frame stripe-bg">
+        <span class="tag">Quote · Paper card</span>
+        <div class="stage">
+          <div style="background:var(--paper);border:1px solid var(--ink);padding:28px 32px;max-width:72%;">
+            <div style="font-family:'Instrument Serif',serif;font-size:22px;line-height:1.25;font-style:italic;">“I got Wednesday afternoons back. That was the whole pitch — and it delivered.”</div>
+            <div style="font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:0.14em;color:var(--ink-3);margin-top:16px;">— M. OKAFOR · PRODUCT LEAD</div>
+          </div>
+        </div>
+        <div class="ticker"><span>4.8 ★ AVG</span><span>12,000+ TEAMS</span><span>SOC 2 TYPE II</span></div>
+      </div>
+      <div class="script">
+        <div class="lbl">VO</div>
+        <div class="vo">Teams at twelve thousand companies use Kori to protect the work that actually moves things.</div>
+        <div class="lbl">On-screen</div>
+        <div class="ost-list">Pull-quote (placeholder name) · ticker of trust cues</div>
+        <div class="lbl">Direction</div>
+        <div class="direction">Slow 3% push-in on the quote card. Ticker slides up from bottom, rests.</div>
+      </div>
+    </article>
+
+    <!-- SCENE 8 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="scene-n"><sup>SC</sup>08</div>
+        <div class="timecode">00:54 — 01:00</div>
+      </div>
+      <div class="scene-title">Close · Logo lockup</div>
+      <div class="frame">
+        <span class="tag">End card · Static</span>
+        <div class="stage">
+          <div class="center-stack">
+            <div class="logo-mark"></div>
+            <div class="wordmark">kori<span class="dot">.</span></div>
+            <div style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:0.18em;color:var(--ink-2);margin-top:8px;">PROTECT THE HOURS THAT MATTER.</div>
+            <div style="margin-top:18px;"><span class="pill"><span class="dot"></span>KORI.APP · FREE FOR 30 DAYS</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="script">
+        <div class="lbl">VO</div>
+        <div class="vo">Kori. Protect the hours that matter. Free for thirty days at kori dot app.</div>
+        <div class="lbl">On-screen</div>
+        <div class="ost-list"><code>KORI.</code> · <code>PROTECT THE HOURS THAT MATTER.</code> · <code>KORI.APP</code></div>
+        <div class="lbl">Direction</div>
+        <div class="direction">Music resolves. Mark fades in; wordmark sets; tagline beneath; CTA pill 400ms later. Hold 2s.</div>
+      </div>
+    </article>
+
+  </main>
+
+  <footer>
+    <span>Kori · Product Explainer · V1</span>
+    <span>60S · 16:9 · EN-US</span>
+    <span>PAGE 01 / 01</span>
+  </footer>
+
+</div>
+</body>
+</html>

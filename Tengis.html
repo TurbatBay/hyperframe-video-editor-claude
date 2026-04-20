@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8" />
+<title>Таргийн Баяр — 3 хувилбар</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@300;400;500;600;700&family=Archivo:wght@400;500;600;700;900&family=Archivo+Black&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #f0eee9; }
+  body { font-family: 'Inter', -apple-system, sans-serif; }
+  * { box-sizing: border-box; }
+
+  /* Tweaks panel */
+  .tweaks-panel {
+    position: fixed; bottom: 20px; right: 20px;
+    background: #111; color: #fff;
+    border-radius: 12px; padding: 16px;
+    width: 280px; z-index: 100;
+    font-family: 'Inter', sans-serif; font-size: 13px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    display: none;
+  }
+  .tweaks-panel.active { display: block; }
+  .tweaks-panel h3 {
+    margin: 0 0 14px; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    opacity: 0.6;
+  }
+  .tweaks-panel .row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .tweaks-panel label {
+    flex: 1; font-size: 12px; opacity: 0.8;
+  }
+  .tweaks-panel input[type="color"] {
+    width: 36px; height: 28px; border: 1px solid #333;
+    border-radius: 4px; background: none; padding: 2px;
+    cursor: pointer;
+  }
+  .tweaks-panel .section {
+    border-top: 1px solid #222; padding-top: 12px; margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<div id="tweaks-panel" class="tweaks-panel">
+  <h3>Tweaks</h3>
+  <div class="section" style="border-top:none; margin-top:0; padding-top:0">
+    <h3 style="margin-bottom:8px">01 · Editorial</h3>
+    <div class="row"><label>Accent</label><input type="color" data-tw="accent"></div>
+    <div class="row"><label>Background</label><input type="color" data-tw="bgLight"></div>
+    <div class="row"><label>Ink</label><input type="color" data-tw="ink"></div>
+  </div>
+  <div class="section">
+    <h3 style="margin-bottom:8px">02 · Brutalist</h3>
+    <div class="row"><label>Blue</label><input type="color" data-tw="brutBlue"></div>
+    <div class="row"><label>Cyan</label><input type="color" data-tw="brutCyan"></div>
+    <div class="row"><label>Paper</label><input type="color" data-tw="brutPaper"></div>
+  </div>
+  <div class="section">
+    <h3 style="margin-bottom:8px">03 · Ticket</h3>
+    <div class="row"><label>Blue</label><input type="color" data-tw="ticketBlue"></div>
+    <div class="row"><label>Sky</label><input type="color" data-tw="ticketSky"></div>
+  </div>
+</div>
+
+<script>
+// EDITMODE defaults — persisted on save
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "#1c30ca",
+  "bgLight": "#F4F2ED",
+  "ink": "#0A0F1E",
+  "brutBlue": "#1B4FE8",
+  "brutCyan": "#7AD9F5",
+  "brutPaper": "#F6F6F2",
+  "ticketBlue": "#0F3BFF",
+  "ticketSky": "#E9F1FF"
+}/*EDITMODE-END*/;
+
+window.__TWEAKS = {...TWEAK_DEFAULTS};
+
+// Tweaks host protocol
+let editActive = false;
+window.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.type === '__activate_edit_mode') {
+    editActive = true;
+    document.getElementById('tweaks-panel').classList.add('active');
+  } else if (d.type === '__deactivate_edit_mode') {
+    editActive = false;
+    document.getElementById('tweaks-panel').classList.remove('active');
+  }
+});
+window.parent.postMessage({type: '__edit_mode_available'}, '*');
+
+// Wire color inputs
+document.querySelectorAll('[data-tw]').forEach(el => {
+  const key = el.dataset.tw;
+  el.value = TWEAK_DEFAULTS[key];
+  el.addEventListener('input', () => {
+    window.__TWEAKS[key] = el.value;
+    window.__rerender && window.__rerender();
+    window.parent.postMessage({type:'__edit_mode_set_keys', edits:{[key]: el.value}}, '*');
+  });
+});
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="posters.jsx"></script>
+
+<script type="text/babel">
+function App() {
+  const [, force] = React.useReducer(x => x + 1, 0);
+  React.useEffect(() => {
+    window.__rerender = force;
+  }, []);
+  const tweaks = window.__TWEAKS;
+
+  // Scale down posters to fit on canvas
+  const scale = 0.48;
+  const scaled = { transform: `scale(${scale})`, transformOrigin: '0 0' };
+
+  return (
+    <DesignCanvas>
+      <DCSection
+        title="Таргийн Баяр — 3 шинэчилсэн хувилбар"
+        subtitle="1080 × 1080 · Instagram/Facebook post · СҮҮ Хувьцаат Компани"
+      >
+        <DCArtboard
+          label="01 · EDITORIAL — Swiss grid, том serif, цагаан зай"
+          width={1080 * scale} height={1080 * scale}
+        >
+          <div style={scaled}>
+            <PosterEditorial tweaks={tweaks} />
+          </div>
+        </DCArtboard>
+        <DCArtboard
+          label="02 · BRUTALIST — Том type, grid, цэнхэр блок"
+          width={1080 * scale} height={1080 * scale}
+        >
+          <div style={scaled}>
+            <PosterBrutalist tweaks={tweaks} />
+          </div>
+        </DCArtboard>
+        <DCArtboard
+          label="03 · TICKET — Сугалааны билет метафор"
+          width={1080 * scale} height={1080 * scale}
+        >
+          <div style={scaled}>
+            <PosterTicket tweaks={tweaks} />
+          </div>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection title="Full size preview" subtitle="Жинхэнэ хэмжээ · 1080×1080">
+        <DCArtboard label="01 · Editorial" width={1080} height={1080}>
+          <PosterEditorial tweaks={tweaks} />
+        </DCArtboard>
+        <DCArtboard label="02 · Brutalist" width={1080} height={1080}>
+          <PosterBrutalist tweaks={tweaks} />
+        </DCArtboard>
+        <DCArtboard label="03 · Ticket" width={1080} height={1080}>
+          <PosterTicket tweaks={tweaks} />
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+</body>
+</html>

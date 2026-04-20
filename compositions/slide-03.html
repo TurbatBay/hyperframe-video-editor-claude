@@ -1,0 +1,56 @@
+<template id="slide-03-template">
+  <div data-composition-id="slide-03" data-width="1920" data-height="1080" data-start="0" data-duration="6">
+    <div class="scene">
+      <div class="frame">
+        <div class="chrome">
+          <div class="lights"><i></i><i></i><i></i></div>
+          <div class="path">~/turbat.dev — whoami.ts</div>
+          <div class="live">LIVE</div>
+        </div>
+        <div class="workspace">
+          <div class="sidebar">
+            <div class="profile">
+              <div class="avatar">T</div>
+              <div class="meta"><b>Turbat</b><span>fullstack dev</span></div>
+            </div>
+            <div class="files">whoami.ts<br/>stack.json<br/>trades.log<br/>goals.md<br/>weaknesses.sh<br/>ask.ai</div>
+          </div>
+          <div class="editor">
+            <div class="line"><span class="cm">// a self-introduction</span></div>
+            <div class="line"><span class="kw">export const</span> <span class="fn">me</span> = {'{'}</div>
+            <div class="line">  name: <span class="st">'Turbat'</span>,</div>
+            <div class="line">  status: <span class="st">'builder'</span>,</div>
+            <div class="line">  now: <span class="st">'fullstack @ Dentsu'</span>,</div>
+            <div class="line">{'}'}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      .scene{width:100%;height:100%;box-sizing:border-box;padding:74px 120px;background:oklch(0.17 0.01 60);font-family:"JetBrains Mono",ui-monospace,monospace;}
+      .frame{width:100%;height:100%;border:1px solid oklch(0.32 0.012 60);background:oklch(0.17 0.01 60);border-radius:10px;overflow:hidden;box-shadow:0 40px 120px oklch(0.1 0 0 /.6);}
+      .chrome{height:68px;border-bottom:1px solid oklch(0.32 0.012 60);display:grid;grid-template-columns:160px 1fr 100px;align-items:center;padding:0 20px;background:oklch(0.19 0.011 60);color:oklch(0.55 0.015 70);}
+      .lights i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;}
+      .lights i:nth-child(1){background:oklch(0.68 0.18 25);} .lights i:nth-child(2){background:oklch(0.82 0.15 80);} .lights i:nth-child(3){background:oklch(0.78 0.15 140);}
+      .path{text-align:center;font-size:16px;} .live{text-align:right;font-size:14px;color:oklch(0.82 0.18 130);}
+      .workspace{display:grid;grid-template-columns:320px 1fr;height:calc(100% - 68px);}
+      .sidebar{background:oklch(0.185 0.011 60);border-right:1px solid oklch(0.32 0.012 60);padding:20px;color:oklch(0.78 0.015 70);}
+      .profile{display:flex;gap:12px;align-items:center;padding-bottom:14px;border-bottom:1px solid oklch(0.32 0.012 60);}
+      .avatar{width:42px;height:42px;border-radius:4px;background:linear-gradient(135deg,oklch(0.82 0.18 130),oklch(0.72 0.15 40));display:flex;align-items:center;justify-content:center;color:#0a0a0a;font-size:22px;font-family:"Instrument Serif",serif;}
+      .meta b{display:block;color:oklch(0.95 0.01 80);font-size:16px;} .meta span{font-size:13px;color:oklch(0.55 0.015 70);}
+      .files{margin-top:18px;line-height:2;color:oklch(0.78 0.015 70);font-size:14px;}
+      .editor{padding:26px 32px;color:oklch(0.95 0.01 80);font-size:24px;line-height:1.8;}
+      .cm{color:oklch(0.55 0.015 70);font-style:italic;} .kw{color:oklch(0.72 0.14 300);} .fn{color:oklch(0.75 0.11 240);} .st{color:oklch(0.82 0.18 130);}
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.from(".frame", { scale: 0.98, opacity: 0, duration: 0.7, ease: "power3.out" }, 0.2);
+      tl.from(".sidebar", { x: -28, opacity: 0, duration: 0.6, ease: "expo.out" }, 0.4);
+      tl.from(".line", { y: 10, opacity: 0, duration: 0.32, stagger: 0.08, ease: "sine.out" }, 0.75);
+      window.__timelines["slide-03"] = tl;
+    </script>
+  </div>
+</template>

@@ -1,0 +1,46 @@
+<template id="slide-01-template">
+  <div data-composition-id="slide-01" data-width="1920" data-height="1080" data-start="0" data-duration="6">
+    <div class="scene">
+      <div class="kicker">turbat.dev · boot v1.0</div>
+      <div class="title">hi, i'm <span>Turbat</span>.</div>
+      <div class="lines">
+        <div class="line">mounting /dev/turbat ...</div>
+        <div class="line">loading identity.json ...</div>
+        <div class="line">decrypting trades.log ...</div>
+        <div class="line">syncing github + x + on-chain ...</div>
+        <div class="line">compiling personality ...</div>
+        <div class="line">establishing secure channel ...</div>
+        <div class="line done">ready.</div>
+      </div>
+    </div>
+
+    <style>
+      .scene {
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 120px 220px;
+        background:
+          radial-gradient(ellipse at 20% 0%, oklch(0.22 0.02 130 / 0.5), transparent 50%),
+          radial-gradient(ellipse at 90% 100%, oklch(0.22 0.03 40 / 0.4), transparent 50%),
+          oklch(0.17 0.01 60);
+        color: oklch(0.95 0.01 80);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+      }
+      .kicker { font-size: 22px; letter-spacing: 0.12em; text-transform: uppercase; color: oklch(0.55 0.015 70); }
+      .title { margin-top: 28px; font-family: "Instrument Serif", ui-serif, Georgia, serif; font-size: 110px; line-height: 1.05; font-style: italic; }
+      .title span { color: oklch(0.82 0.18 130); }
+      .lines { margin-top: 48px; display: flex; flex-direction: column; gap: 14px; font-size: 34px; color: oklch(0.78 0.015 70); }
+      .line.done { color: oklch(0.82 0.18 130); }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.from(".kicker", { y: 22, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.2);
+      tl.from(".title", { y: 30, opacity: 0, duration: 0.8, ease: "expo.out" }, 0.4);
+      tl.from(".line", { x: -16, opacity: 0, duration: 0.35, stagger: 0.2, ease: "sine.out" }, 0.8);
+      window.__timelines["slide-01"] = tl;
+    </script>
+  </div>
+</template>

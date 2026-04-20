@@ -1,0 +1,49 @@
+<template id="slide-02-template">
+  <div data-composition-id="slide-02" data-width="1920" data-height="1080" data-start="0" data-duration="6">
+    <div class="scene">
+      <div class="hero">
+        <div class="readme">README · introducing turbat</div>
+        <div class="headline">hey team - <span>I'm Turbat.</span></div>
+        <div class="copy">
+          Fullstack dev, self-taught through shipping. Turned $80 into $62k in crypto,
+          built bots for repetitive work, now moving that energy into production code.
+        </div>
+      </div>
+      <div class="chips">
+        <div class="chip accent">status: onboarding</div>
+        <div class="chip">Ulaanbaatar · UTC+8</div>
+        <div class="chip">24</div>
+      </div>
+      <div class="ticker">
+        <div class="pill">CAP</div><span>$80 -> $62,000</span>
+        <div class="pill">MULT</div><span>775x</span>
+        <div class="pill">ROLE</div><span>fullstack @ Dentsu</span>
+      </div>
+    </div>
+
+    <style>
+      .scene { width:100%; height:100%; box-sizing:border-box; padding:120px 180px; background: oklch(0.17 0.01 60); color: oklch(0.95 0.01 80); font-family:"JetBrains Mono", ui-monospace, monospace; }
+      .hero { max-width: 1320px; }
+      .readme { font-size:18px; letter-spacing:0.14em; color: oklch(0.55 0.015 70); text-transform:uppercase; }
+      .headline { margin-top:18px; font-size:106px; line-height:1.04; font-family:"Instrument Serif", Georgia, serif; }
+      .headline span { font-style:italic; color: oklch(0.82 0.18 130); }
+      .copy { margin-top:20px; font-size:34px; line-height:1.5; color: oklch(0.78 0.015 70); max-width:1400px; }
+      .chips { margin-top:34px; display:flex; gap:14px; }
+      .chip { border:1px solid oklch(0.32 0.012 60); padding:8px 16px; font-size:20px; text-transform:uppercase; color:oklch(0.78 0.015 70); background:oklch(0.25 0.013 60); }
+      .chip.accent { border-color: oklch(0.82 0.18 130); color: oklch(0.95 0.01 80); }
+      .ticker { margin-top:50px; border-top:1px solid oklch(0.32 0.012 60); border-bottom:1px solid oklch(0.32 0.012 60); padding:18px 0; display:flex; align-items:center; gap:16px; font-size:22px; color:oklch(0.78 0.015 70); }
+      .pill { border:1px solid oklch(0.82 0.18 130); color:oklch(0.82 0.18 130); padding:4px 10px; font-size:16px; letter-spacing:0.1em; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.from(".readme", { y: 20, opacity: 0, duration: 0.55, ease: "power2.out" }, 0.2);
+      tl.from(".headline", { y: 28, opacity: 0, duration: 0.8, ease: "expo.out" }, 0.35);
+      tl.from(".copy", { y: 22, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.7);
+      tl.from(".chip", { y: 16, opacity: 0, duration: 0.4, stagger: 0.12, ease: "sine.out" }, 1.0);
+      tl.from(".ticker", { y: 20, opacity: 0, duration: 0.55, ease: "power2.out" }, 1.25);
+      window.__timelines["slide-02"] = tl;
+    </script>
+  </div>
+</template>

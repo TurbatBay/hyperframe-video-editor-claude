@@ -1,0 +1,1468 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8" />
+<title>Хүрэн Буур · Кофены Газар</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<style>
+  :root{
+    --espresso: #1a0f08;
+    --ink: #0d0604;
+    --paper: #f5efe3;
+    --cream: #ebe0c8;
+    --copper: #c87432;
+    --copper-bright: #e8913f;
+    --amber: #d9a35a;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --serif: 'Fraunces', ui-serif, Georgia, serif;
+    --sans: 'Inter', -apple-system, sans-serif;
+  }
+  *{ box-sizing: border-box; margin: 0; padding: 0; }
+  html, body{ background: var(--espresso); color: var(--paper); font-family: var(--sans); overflow-x: hidden; }
+  body{ font-feature-settings: "ss01", "ss02"; -webkit-font-smoothing: antialiased; }
+  a{ color: inherit; text-decoration: none; }
+  ::selection{ background: var(--copper); color: var(--paper); }
+
+  /* ---------- NAV ---------- */
+  nav.top{
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 40px;
+    mix-blend-mode: difference;
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  nav.top > *{ pointer-events: auto; }
+  nav.top .logo{
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    font-style: italic;
+  }
+  nav.top ul{ display: flex; gap: 28px; list-style: none; }
+  nav.top li a{ opacity: 0.85; transition: opacity .2s; }
+  nav.top li a:hover{ opacity: 1; }
+  nav.top .cta{
+    padding: 8px 16px;
+    border: 1px solid #fff;
+    border-radius: 999px;
+    transition: all .2s;
+  }
+  nav.top .cta:hover{ background: #fff; color: #000; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position: relative;
+    height: 100vh;
+    min-height: 720px;
+    overflow: hidden;
+  }
+  #hero-shader{
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .hero-grain{
+    position: absolute; inset: 0;
+    pointer-events: none;
+    opacity: 0.08;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  .hero-content{
+    position: relative; z-index: 2;
+    height: 100%;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: 120px 40px 40px;
+  }
+  .hero-meta{
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .hero-meta .dot{ display: inline-block; width: 8px; height: 8px; background: var(--copper-bright); border-radius: 50%; margin-right: 8px; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+  .hero-title{
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(68px, 13vw, 220px);
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+    margin-top: auto;
+    color: var(--paper);
+    mix-blend-mode: screen;
+  }
+  .hero-title em{ font-style: italic; color: var(--amber); font-weight: 400; }
+  .hero-sub{
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto;
+    align-items: end;
+    gap: 32px;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(245,239,227,0.25);
+    font-family: var(--mono); font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+  .hero-sub .big{
+    font-family: var(--serif); font-style: italic;
+    font-size: 22px; letter-spacing: 0;
+    text-transform: none;
+    max-width: 38ch;
+    opacity: 0.92;
+  }
+  .hero-sub .label{ opacity: 0.55; text-transform: uppercase; font-size: 10px; letter-spacing: 0.16em; margin-bottom: 6px; }
+  .hero-sub .val{ color: var(--paper); }
+  .hero-scroll{
+    position: absolute; left: 40px; bottom: 40px;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    opacity: 0.6;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hero-scroll::before{ content: ''; width: 40px; height: 1px; background: currentColor; }
+
+  /* ---------- MARQUEE ---------- */
+  .marquee{
+    background: var(--ink);
+    border-top: 1px solid rgba(245,239,227,0.1);
+    border-bottom: 1px solid rgba(245,239,227,0.1);
+    overflow: hidden;
+    padding: 22px 0;
+  }
+  .marquee-track{
+    display: flex; gap: 60px;
+    animation: marquee 38s linear infinite;
+    white-space: nowrap;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 44px;
+    color: var(--paper);
+  }
+  .marquee-track span{ display: inline-flex; align-items: center; gap: 60px; }
+  .marquee-track .bullet{
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--copper-bright);
+  }
+  @keyframes marquee{
+    from{ transform: translateX(0); }
+    to  { transform: translateX(-50%); }
+  }
+
+  /* ---------- SECTION LAYOUT ---------- */
+  section{ position: relative; padding: 140px 40px; }
+  .section-head{
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 40px;
+    align-items: baseline;
+    margin-bottom: 80px;
+  }
+  .section-num{
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    opacity: 0.5;
+    padding-top: 20px;
+    border-top: 1px solid rgba(245,239,227,0.2);
+  }
+  .section-head h2{
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(48px, 7vw, 100px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .section-head h2 em{ font-style: italic; color: var(--amber); }
+
+  /* ---------- ABOUT ---------- */
+  .about{ background: var(--espresso); }
+  .about-grid{
+    display: grid;
+    grid-template-columns: 120px 1fr 1fr;
+    gap: 60px;
+  }
+  .about-grid .pill{
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase; opacity: 0.6;
+  }
+  .about-body{
+    font-family: var(--serif);
+    font-size: 26px;
+    line-height: 1.35;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    color: var(--paper);
+    text-wrap: pretty;
+  }
+  .about-body em{ font-style: italic; color: var(--amber); }
+  .about-stats{ display: grid; gap: 32px; align-content: start; }
+  .stat{
+    border-top: 1px solid rgba(245,239,227,0.15);
+    padding-top: 18px;
+  }
+  .stat .big{
+    font-family: var(--serif);
+    font-size: 72px; line-height: 1;
+    letter-spacing: -0.03em;
+    font-weight: 300;
+  }
+  .stat .big em{ font-style: italic; color: var(--copper-bright); }
+  .stat .lbl{
+    margin-top: 10px;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6;
+  }
+
+  /* ---------- MENU + 3D CUP ---------- */
+  .menu{ background: var(--paper); color: var(--ink); }
+  .menu .section-num, .menu .about-grid .pill{ opacity: 0.55; }
+  .menu .section-num{ border-top-color: rgba(13,6,4,0.2); }
+  .menu-layout{
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  #cup-3d{
+    position: sticky; top: 80px;
+    width: 100%;
+    aspect-ratio: 1/1.1;
+    background: radial-gradient(ellipse at 50% 60%, rgba(235,224,200,0.8), rgba(245,239,227,0) 70%);
+    border-radius: 8px;
+  }
+  .cup-caption{
+    margin-top: 16px;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    opacity: 0.55; text-align: center;
+  }
+  .menu-list{ display: grid; gap: 0; }
+  .menu-cat{
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    padding: 40px 0 16px;
+    border-bottom: 1px solid rgba(13,6,4,0.15);
+    color: var(--copper);
+  }
+  .menu-cat:first-child{ padding-top: 0; }
+  .menu-row{
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 40px;
+    align-items: baseline;
+    padding: 20px 0;
+    border-bottom: 1px dashed rgba(13,6,4,0.18);
+    cursor: pointer;
+    transition: padding-left .3s ease;
+  }
+  .menu-row:hover{ padding-left: 16px; }
+  .menu-row .name{
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .menu-row .name em{ font-style: italic; }
+  .menu-row .desc{
+    margin-top: 4px;
+    font-size: 13px;
+    opacity: 0.65;
+    line-height: 1.5;
+    max-width: 46ch;
+  }
+  .menu-row .price{
+    font-family: var(--mono); font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .menu-row .price .cur{ opacity: 0.5; margin-left: 4px; font-size: 11px; }
+
+  /* ---------- BEANS (origin cards) ---------- */
+  .beans{ background: var(--ink); }
+  .bean-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .bean{
+    position: relative;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--espresso);
+    cursor: pointer;
+    transition: transform .6s cubic-bezier(.2,.8,.2,1);
+  }
+  .bean:hover{ transform: translateY(-8px); }
+  .bean-bg{
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    filter: grayscale(0.2) contrast(1.05);
+    transition: transform 1.2s cubic-bezier(.2,.8,.2,1), filter .6s;
+  }
+  .bean:hover .bean-bg{ transform: scale(1.08); filter: grayscale(0) contrast(1.1); }
+  .bean::after{
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(13,6,4,0) 40%, rgba(13,6,4,0.9) 100%);
+  }
+  .bean-content{
+    position: absolute; inset: 0; z-index: 2;
+    padding: 28px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    color: var(--paper);
+  }
+  .bean-meta{
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .bean-name{
+    font-family: var(--serif);
+    font-size: 44px; font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .bean-name em{ font-style: italic; color: var(--amber); }
+  .bean-notes{
+    margin-top: 12px;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    opacity: 0.7;
+    display: flex; gap: 12px; flex-wrap: wrap;
+  }
+  .bean-notes span{
+    padding: 4px 10px;
+    border: 1px solid rgba(245,239,227,0.3);
+    border-radius: 999px;
+  }
+
+  /* ---------- LOCATIONS (MAP) ---------- */
+  .loc{ background: var(--espresso); }
+  .map-wrap{
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 0;
+    border: 1px solid rgba(245,239,227,0.15);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #0a0604;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  #ubmap{
+    width: 100%; height: 640px;
+    background: #0a0604;
+    position: relative;
+  }
+  /* Leaflet overrides — dark coffee theme */
+  .leaflet-container{
+    background: #0a0604 !important;
+    font-family: var(--mono) !important;
+    outline: none;
+  }
+  .leaflet-tile{
+    filter: brightness(0.9) contrast(1.1) saturate(0.85) sepia(0.25) hue-rotate(-8deg);
+  }
+  .leaflet-control-attribution{
+    background: rgba(13,6,4,0.85) !important;
+    color: rgba(245,239,227,0.5) !important;
+    font-size: 9px !important;
+    padding: 4px 8px !important;
+    backdrop-filter: blur(4px);
+  }
+  .leaflet-control-attribution a{ color: rgba(232,145,63,0.8) !important; }
+  .leaflet-control-zoom{
+    border: 1px solid rgba(245,239,227,0.2) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5) !important;
+    margin: 16px !important;
+  }
+  .leaflet-control-zoom a{
+    background: rgba(13,6,4,0.9) !important;
+    color: var(--paper) !important;
+    border-bottom: 1px solid rgba(245,239,227,0.15) !important;
+    font-family: var(--mono) !important;
+    font-weight: 300 !important;
+  }
+  .leaflet-control-zoom a:hover{ background: var(--copper) !important; color: var(--ink) !important; }
+
+  /* Custom pin */
+  .kb-pin{
+    position: relative;
+    width: 44px; height: 44px;
+    transform: translate(-50%, -100%);
+    cursor: pointer;
+  }
+  .kb-pin .ring{
+    position: absolute; left: 50%; top: 50%;
+    width: 44px; height: 44px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1.5px solid rgba(232,145,63,0.6);
+    animation: kbPulse 2.2s ease-out infinite;
+  }
+  .kb-pin .ring:nth-child(2){ animation-delay: 0.7s; }
+  @keyframes kbPulse{
+    0%{ transform: translate(-50%,-50%) scale(0.5); opacity: 1; }
+    100%{ transform: translate(-50%,-50%) scale(2.4); opacity: 0; }
+  }
+  .kb-pin .dot{
+    position: absolute; left: 50%; top: 50%;
+    width: 18px; height: 18px;
+    transform: translate(-50%, -50%);
+    background: var(--copper-bright);
+    border: 2px solid var(--paper);
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(232,145,63,0.6), 0 0 0 6px rgba(232,145,63,0.12);
+    transition: transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .kb-pin .num{
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--mono); font-size: 9px;
+    font-weight: 700;
+    color: var(--ink);
+    pointer-events: none;
+    letter-spacing: 0;
+  }
+  .kb-pin.active .dot{
+    transform: translate(-50%, -50%) scale(1.6);
+    background: var(--paper);
+  }
+  .kb-pin.active .num{ color: var(--copper); }
+  .kb-pin:hover .dot{ transform: translate(-50%, -50%) scale(1.3); }
+
+  /* Side panel */
+  .loc-panel{
+    background: var(--ink);
+    border-left: 1px solid rgba(245,239,227,0.12);
+    display: flex; flex-direction: column;
+  }
+  .loc-panel-head{
+    padding: 22px 24px;
+    border-bottom: 1px solid rgba(245,239,227,0.12);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .loc-panel-head .live{ display: flex; align-items: center; gap: 8px; color: var(--copper-bright); }
+  .loc-panel-head .live::before{
+    content:''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--copper-bright);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .loc-cards{ flex: 1; overflow-y: auto; }
+  .loc-card{
+    padding: 24px;
+    border-bottom: 1px solid rgba(245,239,227,0.08);
+    cursor: pointer;
+    transition: background .3s, padding-left .3s;
+    position: relative;
+  }
+  .loc-card:hover{ background: rgba(232,145,63,0.06); padding-left: 32px; }
+  .loc-card.active{
+    background: linear-gradient(90deg, rgba(232,145,63,0.15), transparent 80%);
+    padding-left: 32px;
+  }
+  .loc-card.active::before{
+    content: '';
+    position: absolute; left: 0; top: 24px; bottom: 24px;
+    width: 3px; background: var(--copper-bright);
+  }
+  .loc-card-top{
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    opacity: 0.55; margin-bottom: 8px;
+  }
+  .loc-card .nm{
+    font-family: var(--serif);
+    font-size: 30px; font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .loc-card .nm em{ font-style: italic; color: var(--amber); }
+  .loc-card .ad{
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0.7;
+  }
+  .loc-card .meta{
+    margin-top: 14px;
+    display: flex; gap: 16px;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.04em;
+    opacity: 0.6;
+  }
+  .loc-card .meta span::before{ content: '· '; opacity: 0.5; }
+  .loc-card .cta{
+    margin-top: 16px;
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--copper-bright);
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: all .3s;
+  }
+  .loc-card.active .cta, .loc-card:hover .cta{ opacity: 1; transform: translateX(0); }
+
+  /* Info overlay on map */
+  .map-legend{
+    position: absolute; left: 16px; bottom: 16px;
+    z-index: 400;
+    background: rgba(13,6,4,0.88);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(245,239,227,0.12);
+    padding: 14px 16px;
+    border-radius: 4px;
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--paper);
+    display: flex; gap: 20px; align-items: center;
+  }
+  .map-legend .dot{
+    display: inline-block; width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--copper-bright);
+    box-shadow: 0 0 0 4px rgba(232,145,63,0.2);
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .map-compass{
+    position: absolute; right: 16px; top: 16px;
+    z-index: 400;
+    width: 62px; height: 62px;
+    background: rgba(13,6,4,0.88);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(245,239,227,0.12);
+    border-radius: 50%;
+    font-family: var(--serif);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-style: italic;
+    color: var(--paper);
+    letter-spacing: 0;
+  }
+  .map-compass::before{
+    content: '';
+    position: absolute; top: 6px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-bottom: 10px solid var(--copper-bright);
+  }
+
+  /* ---------- RESERVATION ---------- */
+  .reserve{
+    background: var(--copper);
+    color: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+  .reserve::before{
+    content: '';
+    position: absolute;
+    width: 140%;
+    height: 140%;
+    left: -20%;
+    top: -20%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,210,150,0.4), transparent 40%),
+                radial-gradient(circle at 70% 60%, rgba(180,80,30,0.5), transparent 50%);
+    animation: blobMove 22s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes blobMove{
+    from{ transform: translate(0,0) rotate(0deg); }
+    to{ transform: translate(-4%, 6%) rotate(40deg); }
+  }
+  .reserve .section-num{ border-top-color: rgba(13,6,4,0.3); opacity: 0.7; }
+  .reserve-card{
+    position: relative;
+    background: var(--paper);
+    padding: 48px;
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    max-width: 1100px;
+    margin: 0 auto;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.25);
+  }
+  .reserve-card h3{
+    font-family: var(--serif);
+    font-size: 48px; font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .reserve-card h3 em{ font-style: italic; color: var(--copper); }
+  .reserve-card p{ margin-top: 16px; color: rgba(13,6,4,0.7); font-size: 15px; line-height: 1.6; }
+  .form-grid{ display: grid; gap: 14px; }
+  .field{
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .field label{
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    opacity: 0.55;
+  }
+  .field input, .field select{
+    border: none;
+    border-bottom: 1px solid rgba(13,6,4,0.25);
+    padding: 10px 0;
+    font-family: var(--serif);
+    font-size: 18px;
+    background: transparent;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .field input:focus, .field select:focus{ border-bottom-color: var(--copper); }
+  .form-grid .row2{ display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .form-grid button{
+    margin-top: 20px;
+    padding: 18px 32px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .form-grid button:hover{ background: var(--copper); }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background: var(--ink);
+    padding: 80px 40px 32px;
+  }
+  .foot-grid{
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px;
+    padding-bottom: 60px;
+    border-bottom: 1px solid rgba(245,239,227,0.1);
+  }
+  .foot-logo{
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 72px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+  }
+  .foot-logo em{ color: var(--copper-bright); }
+  .foot-tag{
+    margin-top: 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    opacity: 0.6;
+    max-width: 32ch;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+  }
+  .foot-col h4{
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    opacity: 0.55; margin-bottom: 20px;
+  }
+  .foot-col ul{ list-style: none; display: grid; gap: 10px; font-size: 14px; opacity: 0.8; }
+  .foot-col ul a:hover{ color: var(--copper-bright); }
+  .foot-bottom{
+    padding-top: 24px;
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.1em;
+    opacity: 0.5;
+  }
+
+  /* ---------- reveal ---------- */
+  [data-reveal]{
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s cubic-bezier(.2,.8,.2,1), transform 1s cubic-bezier(.2,.8,.2,1);
+  }
+  [data-reveal].in{ opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1200px){
+    nav.top{ padding: 20px 28px; }
+    section{ padding: 110px 28px; }
+    .section-head{ grid-template-columns: 100px 1fr; gap: 24px; margin-bottom: 60px; }
+    .menu-layout{ grid-template-columns: 1fr 1.1fr; gap: 48px; }
+    .bean-grid{ grid-template-columns: repeat(2, 1fr); }
+    .map-wrap{ grid-template-columns: 1fr 360px; }
+    .hero-sub{ grid-template-columns: 1fr 1fr; gap: 20px 32px; }
+    .hero-content{ padding: 110px 28px 40px; }
+    .foot-grid{ grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+  }
+
+  @media (max-width: 900px){
+    html, body{ font-size: 15px; }
+    nav.top{ padding: 16px 18px; mix-blend-mode: normal; background: rgba(13,6,4,0.6); backdrop-filter: blur(12px); }
+    nav.top ul{ display: none; }
+    nav.top .logo{ font-size: 19px; }
+    nav.top .cta{ padding: 7px 14px; font-size: 10px; }
+
+    section{ padding: 80px 18px; }
+    .section-head{ grid-template-columns: 1fr; gap: 14px; margin-bottom: 40px; }
+    .section-num{ padding-top: 14px; }
+    .section-head h2{ font-size: clamp(38px, 9vw, 64px); }
+
+    .about-grid{ grid-template-columns: 1fr; gap: 28px; }
+    .about-body{ font-size: 20px; line-height: 1.4; }
+    .stat .big{ font-size: 54px; }
+
+    .menu-layout{ grid-template-columns: 1fr; gap: 32px; }
+    #cup-3d{ position: static; aspect-ratio: 1/1; max-height: 60vh; }
+    .menu-row .name{ font-size: 24px; }
+    .menu-row{ grid-template-columns: 1fr auto; gap: 16px; padding: 16px 0; }
+    .menu-row:hover{ padding-left: 0; }
+
+    .bean-grid{ grid-template-columns: 1fr; gap: 16px; }
+    .bean{ aspect-ratio: 4/3; }
+    .bean-name{ font-size: 36px; }
+    .bean-content{ padding: 22px; }
+
+    .map-wrap{ grid-template-columns: 1fr; }
+    #ubmap{ height: 380px; }
+    .loc-panel{ border-left: none; border-top: 1px solid rgba(245,239,227,0.12); max-height: 480px; }
+    .loc-card{ padding: 18px 20px; }
+    .loc-card:hover, .loc-card.active{ padding-left: 24px; }
+    .loc-card .nm{ font-size: 24px; }
+
+    .reserve-card{ grid-template-columns: 1fr; padding: 26px; gap: 28px; }
+    .reserve-card h3{ font-size: 36px; }
+
+    .foot-grid{ grid-template-columns: 1fr 1fr; gap: 28px; padding-bottom: 40px; }
+    .foot-logo{ font-size: 54px; }
+    .foot-bottom{ flex-direction: column; gap: 8px; align-items: flex-start; }
+
+    .hero{ min-height: 620px; }
+    .hero-content{ padding: 90px 18px 60px; }
+    .hero-title{ font-size: clamp(54px, 16vw, 120px); }
+    .hero-sub{ grid-template-columns: 1fr; gap: 14px; padding-top: 18px; margin-top: 28px; }
+    .hero-sub .big{ font-size: 17px; }
+    .hero-meta{ flex-direction: column; gap: 8px; align-items: flex-start; font-size: 10px; }
+    .hero-scroll{ display: none; }
+
+    .marquee{ padding: 16px 0; }
+    .marquee-track{ font-size: 28px; gap: 40px; }
+    .marquee-track span{ gap: 40px; }
+
+    .map-compass{ width: 48px; height: 48px; font-size: 12px; }
+    .map-legend{ font-size: 9px; padding: 10px 12px; gap: 12px; flex-wrap: wrap; }
+  }
+
+  @media (max-width: 520px){
+    section{ padding: 64px 16px; }
+    .section-head h2{ font-size: clamp(32px, 10vw, 48px); }
+    .hero-title{ font-size: clamp(44px, 17vw, 80px); }
+    .about-body{ font-size: 17px; }
+    .stat .big{ font-size: 42px; }
+    .menu-row .name{ font-size: 20px; }
+    .menu-row .desc{ font-size: 12px; }
+    .bean-name{ font-size: 28px; }
+    .reserve-card h3{ font-size: 28px; }
+    .foot-logo{ font-size: 42px; }
+    .marquee-track{ font-size: 22px; gap: 28px; }
+    .marquee-track span{ gap: 28px; }
+    #ubmap{ height: 320px; }
+    .map-legend{ left: 10px; bottom: 10px; font-size: 8px; }
+    .map-compass{ right: 10px; top: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <a class="logo" href="#">Хүрэн <em>Буур</em></a>
+  <ul>
+    <li><a href="#menu">Цэс</a></li>
+    <li><a href="#beans">Үр</a></li>
+    <li><a href="#loc">Салбар</a></li>
+    <li><a href="#reserve">Захиалга</a></li>
+  </ul>
+  <a class="cta" href="#reserve">Ширээ захиалах</a>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <canvas id="hero-shader"></canvas>
+  <div class="hero-grain"></div>
+
+  <div class="hero-content">
+    <div class="hero-meta">
+      <div><span class="dot"></span>Нээлттэй · 07:00 — 23:00</div>
+      <div>Улаанбаатар · MN 🇲🇳</div>
+      <div>2021 оноос</div>
+    </div>
+
+    <div>
+      <h1 class="hero-title">
+        Зүгээр нэг<br/>
+        кофе <em>биш.</em>
+      </h1>
+
+      <div class="hero-sub">
+        <div class="big">
+          Шошийг өөрсдөө хуурч, цагаар нь бус,<br/>
+          <em>амтаар нь</em> хэмжиж буцалгана.
+        </div>
+        <div>
+          <div class="label">Өнөөдрийн үр</div>
+          <div class="val">Этиоп · Yirgacheffe</div>
+        </div>
+        <div>
+          <div class="label">Хуурсан огноо</div>
+          <div class="val">2026·04·18</div>
+        </div>
+        <div>
+          <div class="label">Салбар</div>
+          <div class="val">Сүхбаатар · Баянзүрх · Хан-Уул</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">доош гүйлгэ</div>
+</header>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>
+      Шинэхэн хуурсан кофены үр
+      <span class="bullet"></span>
+      Гар аргаар чанасан кофе
+      <span class="bullet"></span>
+      Долоон улсаас ирсэн кофены үрс
+      <span class="bullet"></span>
+      Дан үр, цэвэр амт
+      <span class="bullet"></span>
+    </span>
+    <span>
+      Шинэхэн хуурсан кофены үр
+      <span class="bullet"></span>
+      Гар аргаар чанасан кофе
+      <span class="bullet"></span>
+      Долоон улсаас ирсэн кофены үрс
+      <span class="bullet"></span>
+      Дан үр, цэвэр амт
+      <span class="bullet"></span>
+    </span>
+  </div>
+</div>
+
+<!-- ============ ABOUT ============ -->
+<section class="about" id="about">
+  <div class="section-head" data-reveal>
+    <div class="section-num">01 — Бидний тухай</div>
+    <h2>Нэг аяга кофе —<br/> <em>нэг өдрийн учир.</em></h2>
+  </div>
+
+  <div class="about-grid">
+    <div class="pill" data-reveal>Манифест</div>
+    <div class="about-body" data-reveal>
+      Хүрэн Буур нь <em>2021 онд Улаанбаатар</em> хотноо нэгэн жижиг хуурах машинаас эхэлсэн.
+      Бид кофены үрийг хямд гэдгээр нь бус, хэн тарьсныг, хэдэн өдрийн өмнө хуурснаа мэддэг байхыг
+      чухалчилдаг. Манай бариста нар кофены <em>амт, үнэр, бүтцийг</em> нарийн хэмжиж, танд
+      аль болох цэвэр, шинэхэн хуурсан үрийн жинхэнэ амтыг хүргэхээр хичээдэг.
+    </div>
+    <div class="about-stats" data-reveal>
+      <div class="stat">
+        <div class="big"><em>1,240</em> кг</div>
+        <div class="lbl">Жил тутамд хуурдаг кофены үр</div>
+      </div>
+      <div class="stat">
+        <div class="big"><em>7</em> орон</div>
+        <div class="lbl">Кофены үрийн гарал үүсэл</div>
+      </div>
+      <div class="stat">
+        <div class="big"><em>3</em> салбар</div>
+        <div class="lbl">Улаанбаатар хотноо</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MENU + 3D CUP ============ -->
+<section class="menu" id="menu">
+  <div class="section-head" data-reveal>
+    <div class="section-num">02 — Цэс</div>
+    <h2><em>Өнөөдрийн</em> цагаан аяга.</h2>
+  </div>
+
+  <div class="menu-layout">
+    <div>
+      <div id="cup-3d"></div>
+      <div class="cup-caption">↺ чирж эргүүл · 3D загвар</div>
+    </div>
+
+    <div class="menu-list">
+      <div class="menu-cat">Эспрессо суурьтай</div>
+      <div class="menu-row">
+        <div>
+          <div class="name"><em>Эспрессо</em></div>
+          <div class="desc">Дан шот — 30мл. Хар, хүчтэй, цэвэр үрийн амт.</div>
+        </div>
+        <div class="price">7,500<span class="cur">₮</span></div>
+      </div>
+      <div class="menu-row">
+        <div>
+          <div class="name">Капучино</div>
+          <div class="desc">Эспрессо, бүлүүрдсэн сүү, зузаан хөөс. Сонгодог харьцаа.</div>
+        </div>
+        <div class="price">12,000<span class="cur">₮</span></div>
+      </div>
+      <div class="menu-row">
+        <div>
+          <div class="name">Латтэ</div>
+          <div class="desc">Нимгэн хөөс, зөөлөн сүү, кофе хагас. Өглөөний уугуул амт.</div>
+        </div>
+        <div class="price">13,500<span class="cur">₮</span></div>
+      </div>
+      <div class="menu-row">
+        <div>
+          <div class="name"><em>Флэт Вайт</em></div>
+          <div class="desc">Давхар шот дээр зузаавтар сүү. Австрали маягтай.</div>
+        </div>
+        <div class="price">13,500<span class="cur">₮</span></div>
+      </div>
+      <div class="menu-row">
+        <div>
+          <div class="name">Мокка</div>
+          <div class="desc">Эспрессо, сүү, Монгол шоколад. Дулаан, амтат.</div>
+        </div>
+        <div class="price">14,500<span class="cur">₮</span></div>
+      </div>
+
+      <div class="menu-cat">Шүүсэн / Бруурт</div>
+      <div class="menu-row">
+        <div>
+          <div class="name"><em>V60</em> Pour Over</div>
+          <div class="desc">Гараар шүүсэн — дан үр сонгоно. Цэвэр, тунгалаг амт.</div>
+        </div>
+        <div class="price">15,000<span class="cur">₮</span></div>
+      </div>
+      <div class="menu-row">
+        <div>
+          <div class="name">Chemex</div>
+          <div class="desc">Шилэн саванд удаан нэвчүүлсэн. Хоёр аяга.</div>
+        </div>
+        <div class="price">22,000<span class="cur">₮</span></div>
+      </div>
+      <div class="menu-row">
+        <div>
+          <div class="name">Aeropress</div>
+          <div class="desc">Даралтаар шахсан, өтгөн амттай. Нэг минутын ид шид.</div>
+        </div>
+        <div class="price">13,000<span class="cur">₮</span></div>
+      </div>
+
+      <div class="menu-cat">Хүйтэн</div>
+      <div class="menu-row">
+        <div>
+          <div class="name">Cold Brew</div>
+          <div class="desc">16 цаг хүйтэн усанд нэвчүүлсэн. Зөөлөн, чихэрлэг.</div>
+        </div>
+        <div class="price">14,000<span class="cur">₮</span></div>
+      </div>
+      <div class="menu-row">
+        <div>
+          <div class="name"><em>Айс Латтэ</em></div>
+          <div class="desc">Мөстэй, сүүтэй. Зуны өдрийн найз.</div>
+        </div>
+        <div class="price">14,500<span class="cur">₮</span></div>
+      </div>
+
+      <div class="menu-cat">Монгол маягтай</div>
+      <div class="menu-row">
+        <div>
+          <div class="name"><em>Сүүтэй</em> Кофе</div>
+          <div class="desc">Цөцгий, бүдүүн сүүтэй. Манай онцлог амтлалт — бага давстай.</div>
+        </div>
+        <div class="price">11,000<span class="cur">₮</span></div>
+      </div>
+      <div class="menu-row">
+        <div>
+          <div class="name">Тараг Латтэ</div>
+          <div class="desc">Тараг, зөгийн бал, эспрессо. Хүйтнээр.</div>
+        </div>
+        <div class="price">15,500<span class="cur">₮</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BEANS ============ -->
+<section class="beans" id="beans">
+  <div class="section-head" data-reveal>
+    <div class="section-num">03 — Кофены үрийн гарал</div>
+    <h2>Долоон улсаас ирсэн<br/> <em>кофены үрс.</em></h2>
+  </div>
+
+  <div class="bean-grid">
+    <div class="bean" data-reveal>
+      <div class="bean-bg" style="background:
+        radial-gradient(circle at 30% 20%, #a84e28 0%, transparent 50%),
+        radial-gradient(circle at 70% 80%, #3a1a0c 0%, transparent 60%),
+        linear-gradient(135deg, #5a2e14 0%, #2a1108 100%);
+      "></div>
+      <div class="bean-content">
+        <div class="bean-meta">
+          <span>· 01</span>
+          <span>1,950м</span>
+        </div>
+        <div>
+          <div class="bean-name"><em>Этиоп</em><br/>Yirgacheffe</div>
+          <div class="bean-notes">
+            <span>лимон</span><span>цэцэг</span><span>бал</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bean" data-reveal>
+      <div class="bean-bg" style="background:
+        radial-gradient(circle at 70% 30%, #d18a4a 0%, transparent 55%),
+        radial-gradient(circle at 20% 70%, #2b1408 0%, transparent 60%),
+        linear-gradient(135deg, #6b3418 0%, #331808 100%);
+      "></div>
+      <div class="bean-content">
+        <div class="bean-meta">
+          <span>· 02</span>
+          <span>1,400м</span>
+        </div>
+        <div>
+          <div class="bean-name"><em>Колумб</em><br/>Huila</div>
+          <div class="bean-notes">
+            <span>шоколад</span><span>жимс</span><span>самар</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bean" data-reveal>
+      <div class="bean-bg" style="background:
+        radial-gradient(circle at 40% 60%, #c77638 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, #4a1f0a 0%, transparent 60%),
+        linear-gradient(135deg, #4a220e 0%, #1f0a04 100%);
+      "></div>
+      <div class="bean-content">
+        <div class="bean-meta">
+          <span>· 03</span>
+          <span>1,700м</span>
+        </div>
+        <div>
+          <div class="bean-name"><em>Кени</em><br/>Nyeri AA</div>
+          <div class="bean-notes">
+            <span>үхрийн нүд</span><span>нимбэг</span><span>хар үхрийн цай</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bean" data-reveal>
+      <div class="bean-bg" style="background:
+        radial-gradient(circle at 20% 40%, #b86a30 0%, transparent 55%),
+        radial-gradient(circle at 60% 80%, #2c1408 0%, transparent 60%),
+        linear-gradient(135deg, #5c2a12 0%, #291008 100%);
+      "></div>
+      <div class="bean-content">
+        <div class="bean-meta">
+          <span>· 04</span>
+          <span>1,350м</span>
+        </div>
+        <div>
+          <div class="bean-name"><em>Бразил</em><br/>Minas Gerais</div>
+          <div class="bean-notes">
+            <span>самар</span><span>карамел</span><span>какао</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bean" data-reveal>
+      <div class="bean-bg" style="background:
+        radial-gradient(circle at 70% 60%, #d68f4e 0%, transparent 50%),
+        radial-gradient(circle at 30% 30%, #3a1a0c 0%, transparent 60%),
+        linear-gradient(135deg, #663218 0%, #2e140a 100%);
+      "></div>
+      <div class="bean-content">
+        <div class="bean-meta">
+          <span>· 05</span>
+          <span>1,600м</span>
+        </div>
+        <div>
+          <div class="bean-name"><em>Гватемал</em><br/>Antigua</div>
+          <div class="bean-notes">
+            <span>утлагат</span><span>какао</span><span>жүрж</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bean" data-reveal>
+      <div class="bean-bg" style="background:
+        radial-gradient(circle at 50% 30%, #ca7a38 0%, transparent 55%),
+        radial-gradient(circle at 30% 80%, #281006 0%, transparent 60%),
+        linear-gradient(135deg, #50240f 0%, #1c0804 100%);
+      "></div>
+      <div class="bean-content">
+        <div class="bean-meta">
+          <span>· 06</span>
+          <span>1,800м</span>
+        </div>
+        <div>
+          <div class="bean-name"><em>Руанд</em><br/>Nyamasheke</div>
+          <div class="bean-notes">
+            <span>улаан жимс</span><span>цардуу</span><span>гүзээлзгэнэ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOCATIONS (MAP) ============ -->
+<section class="loc" id="loc">
+  <div class="section-head" data-reveal>
+    <div class="section-num">04 — Салбарууд</div>
+    <h2>Хотын гурван <em>өнцөгт</em>.</h2>
+  </div>
+
+  <div class="map-wrap" data-reveal>
+    <div style="position:relative;">
+      <div id="ubmap"></div>
+      <div class="map-compass">С</div>
+      <div class="map-legend">
+        <div><span class="dot"></span>Манай салбар</div>
+        <div style="opacity:0.55">Улаанбаатар · 47.92°N</div>
+      </div>
+    </div>
+
+    <aside class="loc-panel">
+      <div class="loc-panel-head">
+        <div>3 Салбар · Амьд</div>
+        <div class="live">Нээлттэй</div>
+      </div>
+      <div class="loc-cards" id="loc-cards">
+        <div class="loc-card active" data-i="0">
+          <div class="loc-card-top">
+            <span>· 01 Сүхбаатар</span>
+            <span>07:00 — 23:00</span>
+          </div>
+          <div class="nm"><em>Сүхбаатар</em> төв</div>
+          <div class="ad">Сүхбаатар дүүрэг, 1-р хороо, Чингисийн өргөн чөлөө 12, Блу Скай цамхагийн 1 давхар.</div>
+          <div class="meta">
+            <span>+976 7711 2240</span>
+            <span>42 ширээ</span>
+          </div>
+          <div class="cta">Газрын зураг дээр харах →</div>
+        </div>
+
+        <div class="loc-card" data-i="1">
+          <div class="loc-card-top">
+            <span>· 02 Баянзүрх</span>
+            <span>08:00 — 22:00</span>
+          </div>
+          <div class="nm"><em>Сеул</em> гудамж</div>
+          <div class="ad">Баянзүрх дүүрэг, 15-р хороо, Сеул гудамж 48, Хүрэн Буур байр 1 давхар.</div>
+          <div class="meta">
+            <span>+976 7711 2241</span>
+            <span>28 ширээ</span>
+          </div>
+          <div class="cta">Газрын зураг дээр харах →</div>
+        </div>
+
+        <div class="loc-card" data-i="2">
+          <div class="loc-card-top">
+            <span>· 03 Хан-Уул</span>
+            <span>09:00 — 21:00</span>
+          </div>
+          <div class="nm"><em>Зайсан</em> дэнж</div>
+          <div class="ad">Хан-Уул дүүрэг, 3-р хороо, Зайсан гудамж, Хилл Тауэрын 2 давхар.</div>
+          <div class="meta">
+            <span>+976 7711 2242</span>
+            <span>36 ширээ</span>
+          </div>
+          <div class="cta">Газрын зураг дээр харах →</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ RESERVATION ============ -->
+<section class="reserve" id="reserve">
+  <div class="section-head" data-reveal>
+    <div class="section-num">05 — Захиалга</div>
+    <h2>Ширээгээ <em>урьдчилан</em><br/> авчихаарай.</h2>
+  </div>
+
+  <form class="reserve-card" data-reveal onsubmit="event.preventDefault(); const b=this.querySelector('button'); b.textContent='Баталгаажлаа ✓'; b.style.background='#0d6033';">
+    <div>
+      <h3>Нэг аяга <em>бэлэн</em> болж байна.</h3>
+      <p>Захиалгаа илгээснээс хойш 10 минутын дотор утсаар баталгаажуулна. Хоёр цагийн өмнө цуцалсан тохиолдолд төлбөр авахгүй.</p>
+      <div style="margin-top:32px; display:grid; gap:12px; font-family: var(--mono); font-size:12px; letter-spacing:0.1em; color:rgba(13,6,4,0.65);">
+        <div>· Дээд тал нь 8 хүн</div>
+        <div>· Төрсөн өдрийн хүсэлтийг урьдчилан мэдэгдэнэ үү</div>
+        <div>· Ноорхой тэмдэглэлийн дэвтэр бэлэн байна</div>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Нэр</label>
+        <input type="text" placeholder="Жишээ нь · Бат-Эрдэнэ" required />
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Утас</label>
+          <input type="tel" placeholder="9911 0000" required />
+        </div>
+        <div class="field">
+          <label>Хүний тоо</label>
+          <select>
+            <option>2 хүн</option>
+            <option>3 хүн</option>
+            <option>4 хүн</option>
+            <option>5 хүн</option>
+            <option>6+ хүн</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Огноо</label>
+          <input type="date" required />
+        </div>
+        <div class="field">
+          <label>Цаг</label>
+          <input type="time" value="19:00" required />
+        </div>
+      </div>
+      <div class="field">
+        <label>Салбар</label>
+        <select>
+          <option>Сүхбаатар төв</option>
+          <option>Сеул гудамж</option>
+          <option>Зайсан дэнж</option>
+        </select>
+      </div>
+      <button type="submit">Ширээ захиалах →</button>
+    </div>
+  </form>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="foot-logo">Хүрэн <em>Буур</em></div>
+      <div class="foot-tag">Монголын анхны дан үр, гар хуурмалын газар. 2021 оноос хойш Улаанбаатар хотноо үйлчилж байна.</div>
+    </div>
+    <div class="foot-col">
+      <h4>Хөтөч</h4>
+      <ul>
+        <li><a href="#menu">Цэс</a></li>
+        <li><a href="#beans">Үр</a></li>
+        <li><a href="#loc">Салбар</a></li>
+        <li><a href="#reserve">Захиалга</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Бусад</h4>
+      <ul>
+        <li><a href="#">Кофены үр худалдан авах</a></li>
+        <li><a href="#">Бэлгийн карт</a></li>
+        <li><a href="#">Ажлын байр</a></li>
+        <li><a href="#">Бөөний үнэ</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Холбоо</h4>
+      <ul>
+        <li>+976 7711 2240</li>
+        <li>sain@khuren-buur.mn</li>
+        <li>Instagram · @khuren.buur</li>
+        <li>Facebook · /khurenbuur</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <div>© 2026 Хүрэн Буур ХХК</div>
+    <div>Улаанбаатар · Монгол</div>
+    <div>07:00 — 23:00 · өдөр бүр</div>
+  </div>
+</footer>
+
+<!-- Three.js for 3D cup -->
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+
+<!-- Leaflet for interactive UB map -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script src="hero-shader.js"></script>
+<script src="cup-3d.js"></script>
+
+<script>
+// ------ Interactive UB map ------
+(function(){
+  if (!window.L) return;
+  const mapEl = document.getElementById('ubmap');
+  if (!mapEl) return;
+
+  // Real Ulaanbaatar coordinates for the 3 shops
+  const SHOPS = [
+    { i:0, name:'Сүхбаатар төв', district:'Сүхбаатар', coords:[47.9184, 106.9177], hrs:'07:00 — 23:00', tel:'+976 7711 2240' },
+    { i:1, name:'Сеул гудамж',    district:'Баянзүрх',  coords:[47.9158, 106.9452], hrs:'08:00 — 22:00', tel:'+976 7711 2241' },
+    { i:2, name:'Зайсан дэнж',    district:'Хан-Уул',   coords:[47.8833, 106.9306], hrs:'09:00 — 21:00', tel:'+976 7711 2242' },
+  ];
+
+  const map = L.map('ubmap', {
+    center: [47.9077, 106.9280],
+    zoom: 13,
+    zoomControl: true,
+    scrollWheelZoom: false,
+    attributionControl: true,
+  });
+
+  // CartoDB dark tiles — looks premium with our sepia filter
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap · CartoDB',
+    subdomains: 'abcd',
+    maxZoom: 19,
+  }).addTo(map);
+
+  const markers = [];
+
+  SHOPS.forEach(s => {
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="kb-pin" data-i="${s.i}">
+               <div class="ring"></div>
+               <div class="ring"></div>
+               <div class="dot"></div>
+               <div class="num">0${s.i+1}</div>
+             </div>`,
+      iconSize: [44, 44],
+      iconAnchor: [22, 44],
+    });
+    const m = L.marker(s.coords, { icon }).addTo(map);
+    m.bindTooltip(
+      `<div style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.14em; text-transform:uppercase; opacity:0.6; margin-bottom:2px;">· 0${s.i+1} ${s.district}</div>
+       <div style="font-family:'Fraunces',serif; font-size:18px; font-style:italic;">${s.name}</div>
+       <div style="margin-top:6px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; opacity:0.7;">${s.hrs}</div>`,
+      { direction: 'top', offset: [0, -36], className: 'kb-tip', opacity: 1 }
+    );
+    m.on('click', () => select(s.i, true));
+    markers.push(m);
+  });
+
+  // tooltip styling (injected once)
+  const style = document.createElement('style');
+  style.textContent = `
+    .leaflet-tooltip.kb-tip{
+      background: rgba(13,6,4,0.95) !important;
+      color: #f5efe3 !important;
+      border: 1px solid rgba(232,145,63,0.4) !important;
+      border-radius: 3px !important;
+      padding: 10px 14px !important;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6) !important;
+      backdrop-filter: blur(8px);
+    }
+    .leaflet-tooltip.kb-tip::before{
+      border-top-color: rgba(232,145,63,0.4) !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // Side panel sync
+  const cards = document.querySelectorAll('.loc-card');
+  function select(i, fly){
+    cards.forEach((c, j) => c.classList.toggle('active', j === i));
+    document.querySelectorAll('.kb-pin').forEach((p, j) => {
+      p.classList.toggle('active', parseInt(p.dataset.i) === i);
+    });
+    if (fly){
+      map.flyTo(SHOPS[i].coords, 15, { duration: 1.2 });
+      markers[i].openTooltip();
+    }
+  }
+  cards.forEach(c => {
+    c.addEventListener('click', () => select(parseInt(c.dataset.i), true));
+    c.addEventListener('mouseenter', () => select(parseInt(c.dataset.i), false));
+  });
+
+  // Click map to reset view
+  map.on('click', () => {
+    map.flyTo([47.9077, 106.9280], 13, { duration: 1 });
+  });
+
+  // Enable scroll-zoom only while hovering map (doesn't steal page scroll)
+  mapEl.addEventListener('mouseenter', () => map.scrollWheelZoom.enable());
+  mapEl.addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
+
+  // Draw fine connector lines between shops (decorative route)
+  const line = L.polyline(SHOPS.map(s => s.coords), {
+    color: '#e8913f',
+    weight: 1.2,
+    opacity: 0.35,
+    dashArray: '4 6',
+  }).addTo(map);
+})();
+</script>
+
+<script>
+// Simple scroll reveal
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+
+// Smooth scroll for anchors
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id.length < 2) return;
+    const t = document.querySelector(id);
+    if (!t) return;
+    e.preventDefault();
+    t.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+<template id="slide-07-template">
+  <div data-composition-id="slide-07" data-width="1920" data-height="1080" data-start="0" data-duration="6">
+    <div class="scene">
+      <div class="title">// ask.ai - talk to a model that knows me</div>
+      <div class="hero">Ask me anything. <span>I'll answer as me.</span></div>
+      <div class="query">
+        <span>&gt;</span>
+        <div class="q">what will you ship in your first 30 days?</div>
+        <div class="send">SEND</div>
+      </div>
+      <div class="answer">
+        <div class="kicker">turbat@replies</div>
+        <div class="text">
+          First week I map the codebase and pick one painful bug to close end-to-end.
+          Then I ship one internal productivity win and one user-facing improvement.
+          I like visible progress every week, not perfect plans.
+        </div>
+      </div>
+    </div>
+    <style>
+      .scene{width:100%;height:100%;box-sizing:border-box;padding:94px 160px;background:oklch(0.17 0.01 60);font-family:"JetBrains Mono",ui-monospace,monospace;}
+      .title{font-size:22px;color:oklch(0.55 0.015 70);}
+      .hero{margin-top:12px;font-size:70px;font-family:"Instrument Serif",serif;color:oklch(0.95 0.01 80);font-style:italic;}
+      .hero span{color:oklch(0.82 0.18 130);}
+      .query{margin-top:28px;display:grid;grid-template-columns:40px 1fr 130px;gap:12px;align-items:center;}
+      .query span{color:oklch(0.82 0.18 130);font-size:34px;}
+      .q{border:1px solid oklch(0.32 0.012 60);background:oklch(0.21 0.012 60);padding:14px;font-size:28px;color:oklch(0.95 0.01 80);}
+      .send{background:oklch(0.82 0.18 130);color:#0a0a0a;font-weight:700;display:flex;justify-content:center;align-items:center;height:64px;font-size:24px;}
+      .answer{margin-top:22px;background:oklch(0.21 0.012 60);border-left:2px solid oklch(0.82 0.18 130);padding:18px 20px;min-height:260px;}
+      .kicker{font-size:14px;letter-spacing:0.08em;text-transform:uppercase;color:oklch(0.55 0.015 70);}
+      .text{margin-top:12px;font-size:31px;line-height:1.6;color:oklch(0.95 0.01 80);}
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.from(".title", { y: 16, opacity: 0, duration: 0.55, ease: "power2.out" }, 0.2);
+      tl.from(".hero", { y: 24, opacity: 0, duration: 0.7, ease: "expo.out" }, 0.35);
+      tl.from(".query", { y: 18, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.8);
+      tl.from(".answer", { y: 24, opacity: 0, duration: 0.55, ease: "sine.out" }, 1.05);
+      window.__timelines["slide-07"] = tl;
+    </script>
+  </div>
+</template>
